@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India Hackathon Radar — Live Nagpur & All-India Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .card-hover {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+      border-color: #cbd5e1;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="radar" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">India Hackathon Radar</h1>
+          <p id="syncSubtitle" class="text-xs text-slate-500 truncate">Synced with Your Live Sheet · 51 Hackathons</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="liveBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="liveBadgeText">Verified Feed</span>
+        </span>
+        <button id="openSyncBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] transition">
+          <i data-lucide="plug-zap" class="w-4 h-4"></i>
+          <span>Connect Sheet</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Live metrics">
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Live Hackathons</span>
+          <i data-lucide="activity" class="w-4 h-4 text-indigo-600"></i>
+        </div>
+        <div id="kpiTotal" class="mt-2 text-2xl font-extrabold text-slate-900">0</div>
+        <p class="mt-0.5 text-xs text-slate-500">Verified &amp; open</p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Nagpur &amp; Central</span>
+          <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i>
+        </div>
+        <div id="kpiNagpur" class="mt-2 text-2xl font-extrabold text-slate-900">0</div>
+        <p class="mt-0.5 text-xs text-slate-500">Nagpur, Pune, Mumbai, Bhopal, Hyd</p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Closing &le; 72h</span>
+          <i data-lucide="clock-alert" class="w-4 h-4 text-amber-600"></i>
+        </div>
+        <div id="kpiUrgent" class="mt-2 text-2xl font-extrabold text-amber-600">0</div>
+        <p class="mt-0.5 text-xs text-slate-500">Act immediately</p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Saved by You</span>
+          <i data-lucide="bookmark" class="w-4 h-4 text-slate-700"></i>
+        </div>
+        <div id="kpiSaved" class="mt-2 text-2xl font-extrabold text-slate-900">0</div>
+        <p class="mt-0.5 text-xs text-slate-500">Shortlist queue</p>
+      </div>
+    </section>
+
+    <!-- Primary Tabs & Search Bar -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- View Tabs -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 self-start overflow-x-auto max-w-full no-scrollbar" role="tablist">
+          <button id="tabNagpur" type="button" role="tab" data-tab="nagpur" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+            Nagpur &amp; Central <span id="countNagpur" class="ml-1 text-xs opacity-75">0</span>
+          </button>
+          <button id="tabIndia" type="button" role="tab" data-tab="india" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+            All-India Live <span id="countIndia" class="ml-1 text-xs opacity-75">0</span>
+          </button>
+          <button id="tabSaved" type="button" role="tab" data-tab="saved" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+            Saved <span id="countSaved" class="ml-1 text-xs opacity-75">0</span>
+          </button>
+        </div>
+
+        <!-- Search & Sort -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 md:max-w-lg">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="searchInput" type="search" placeholder="Search hackathon, city, organizer, prize..." class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400 transition" />
+          </div>
+          <select id="sortSelect" aria-label="Sort hackathons" class="px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-slate-900/15">
+            <option value="deadline">Deadline: Soonest</option>
+            <option value="nagpur">Nagpur First</option>
+            <option value="name">Name (A–Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category & Mode Filters -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+        <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div id="modePills" class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-medium">
+            <button type="button" data-mode="All" class="mode-btn px-2.5 py-1 rounded-md transition">All</button>
+            <button type="button" data-mode="Offline" class="mode-btn px-2.5 py-1 rounded-md transition">Offline</button>
+            <button type="button" data-mode="Online" class="mode-btn px-2.5 py-1 rounded-md transition">Online</button>
+            <button type="button" data-mode="Hybrid" class="mode-btn px-2.5 py-1 rounded-md transition">Hybrid</button>
+          </div>
+
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer select-none px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50">
+            <input id="freeOnlyToggle" type="checkbox" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+            <span>Free Only</span>
+          </label>
+
+          <button id="clearFiltersBtn" type="button" class="hidden text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2 py-1">
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Header -->
+    <div class="flex items-center justify-between text-xs text-slate-500 px-0.5">
+      <span id="resultsSummary">Showing 0 hackathons</span>
+      <button id="quickRefreshBtn" type="button" class="hidden inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-slate-900">
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        <span>Sync Live Sheet</span>
+      </button>
+    </div>
+
+    <!-- Hackathon Cards Grid -->
+    <section id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4" aria-live="polite">
+      <!-- Cards rendered here -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+      <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-500 mx-auto flex items-center justify-center">
+        <i data-lucide="search-x" class="w-5 h-5"></i>
+      </div>
+      <h2 class="text-base font-bold text-slate-900">No matching hackathons found</h2>
+      <p class="text-sm text-slate-500 max-w-md mx-auto">Try clearing your search or category filter, or switch tabs to browse all live India hackathons.</p>
+      <button id="emptyResetBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">
+        Reset Filters
+      </button>
+    </div>
+  </main>
+
+  <!-- Connect Live Google Sheet Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="syncModalTitle" class="text-lg font-bold text-slate-900">Connect Live Google Sheet</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Paste your Apps Script Web App URL so Gemini's scheduled runs auto-update this site.</p>
+        </div>
+        <button id="closeSyncModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Close modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="apiUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Apps Script Web App URL (doGet JSON)</label>
+          <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-500" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="syncNowBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>Save &amp; Sync Now</span>
+          </button>
+          <button id="resetSnapshotBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+            <span>Use Built-in Snapshot</span>
+          </button>
+        </div>
+
+        <div id="syncStatusBox" class="hidden rounded-lg p-3 text-xs font-medium"></div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <label for="jsonImportInput" class="block text-xs font-semibold text-slate-700">Or Paste Raw JSON Feed Directly</label>
+          <textarea id="jsonImportInput" rows="3" placeholder='{"nagpur": [...], "india": [...]}' class="w-full px-3 py-2 text-xs font-mono rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/15"></textarea>
+          <button id="importJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Load Pasted JSON</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg flex items-center gap-2">
+    <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    const SNAPSHOT_UPDATED = "2026-12-06 07:10 IST";
+    const LIVE_SHEET_ID = "1BpbRelz5MjiaALLay6tgr12yFEnp2sYAjAOmM34C_e0";
+    const REFERENCE_TODAY = new Date("2026-12-06T00:00:00+05:30");
+
+    const INITIAL_DATA = {
+  "nagpur": [
+    {
+      "id": "ngp-1",
+      "name": "Webverse 2026 (WEBVERSE '26)",
+      "category": "AI / ML & GenAI",
+      "mode": "Offline",
+      "city": "Pune, Maharashtra",
+      "organizer": "SESA, Vishwakarma Institute of Technology (VIT), Pune",
+      "prize": "Trophies & Merch from HackerRank + Participation Certificates",
+      "eligibility": "First-year UG engineering students only, Teams of 2-4 (Free)",
+      "deadline": "2026-12-07",
+      "eventDates": "2026-12-09",
+      "url": "https://unstop.com/hackathons/webverse-vishwakarma-institute-of-technology-pune-1837898",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-2",
+      "name": "HackxCraft - 6-House House-Based Coding Challenge (E-Summit'26)",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Hybrid",
+      "city": "Bhopal, Madhya Pradesh",
+      "organizer": "E-Cell LNCTE, LNCT Group of Colleges, Bhopal",
+      "prize": "Not specified",
+      "eligibility": "Students & innovators, Teams of 6",
+      "deadline": "2026-12-08",
+      "eventDates": "2026-12-24 (Round 1 till 2026-12-20)",
+      "url": "https://unstop.com/hackathons/hackxcraft-6-house-house-based-coding-challenge-e-summit26-lnct-group-of-colleges-bhopal-madhya-pradesh-1825414",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-3",
+      "name": "VYUH CTF 2026",
+      "category": "Cybersecurity / CTF",
+      "mode": "Offline",
+      "city": "Bhopal, Madhya Pradesh",
+      "organizer": "SISTec Ratibad CSE Dept., VYUH Bhopal & OWASP Bhopal Chapter",
+      "prize": "₹50,000 - ₹1,00,000 Cash + Internship Opportunities + Goodies",
+      "eligibility": "Students from all colleges, Individual",
+      "deadline": "2026-12-10",
+      "eventDates": "2026-12-18 (Pre-CTF Training: 2026-12-11 to 2026-12-16)",
+      "url": "https://konfhub.com/vyuh-ctf-2026",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-4",
+      "name": "TECHNEX'26 Hackathon",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Hybrid",
+      "city": "Nagpur, Maharashtra",
+      "organizer": "St. Vincent Pallotti College of Engineering and Technology (SVPCET), Nagpur",
+      "prize": "₹80,000 Cash + E-Certificates",
+      "eligibility": "UG students across India (B.Tech, B.E., BCA, B.Sc.), Teams of 3-5",
+      "deadline": "2026-12-11",
+      "eventDates": "2026-12-19 to 2026-12-20",
+      "url": "https://unstop.com/hackathons/hackathon-st-vincent-pallotti-college-of-engineering-and-technology-svpcet-nagpur-1820868",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-5",
+      "name": "Hack With Hyderabad 4.0",
+      "category": "Corporate / Hiring",
+      "mode": "Offline",
+      "city": "Hyderabad, Telangana",
+      "organizer": "Devnovate & Hack With India (Venue: Microsoft Office, Hyderabad)",
+      "prize": "Internships with PPOs + $99 Developer Credits + Swags & Meals",
+      "eligibility": "Students, developers & innovators of all skill levels, Teams of 2-6 (Free)",
+      "deadline": "2026-12-12",
+      "eventDates": "2026-12-18",
+      "url": "https://devnovate.co/event/hack-with-hyderabad-40",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-6",
+      "name": "Zenith'2k26 - The AI Voyage",
+      "category": "AI / ML & GenAI",
+      "mode": "Hybrid",
+      "city": "Hyderabad, Telangana",
+      "organizer": "SCOPE Club, MLR Institute of Technology (MLRIT), Hyderabad",
+      "prize": "₹2,00,000 - ₹3,00,000 Prize Pool + Pre-Placement Offers (PPOs)",
+      "eligibility": "UG students across India (2nd-4th year), Teams of 2-4",
+      "deadline": "2026-12-13",
+      "eventDates": "2026-12-17 to 2026-12-19",
+      "url": "https://unstop.com/hackathons/zenith2k26-mlr-institute-of-technology-mlrit-hyderabad-1826211",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-7",
+      "name": "Agentic Arena (TECHNEX'26)",
+      "category": "AI / ML & GenAI",
+      "mode": "Hybrid",
+      "city": "Nagpur, Maharashtra",
+      "organizer": "St. Vincent Pallotti College of Engineering and Technology (SVPCET), Nagpur",
+      "prize": "₹40,000 Cash + Special Awards, Trophy & Certificates",
+      "eligibility": "UG & PG students across all disciplines, Teams of 2-4",
+      "deadline": "2026-12-14",
+      "eventDates": "Not specified (24-hr offline finale post-shortlisting)",
+      "url": "https://unstop.com/hackathons/agentic-arena-st-vincent-pallotti-college-of-engineering-and-technology-svpcet-nagpur-1820895",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-8",
+      "name": "ATLAS Hackathon 2026: Prompt to Product",
+      "category": "AI / ML & GenAI",
+      "mode": "Hybrid",
+      "city": "Mumbai, Maharashtra",
+      "organizer": "ATLAS SkillTech University, Maharashtra",
+      "prize": "₹56,84,196 total prize pool (₹11,49,846 Winner cash + certificates)",
+      "eligibility": "School Students (Grade 11 & 12), Teams of 1-3",
+      "deadline": "2026-12-15",
+      "eventDates": "2026-12-19 to 2026-12-20 (Round 1 Online); Grand Finale Mumbai TBA",
+      "url": "https://unstop.com/competitions/crp-atlas-hackathon-2026-prompt-to-product-atlas-skilltech-university-maharashtra-1820748",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ngp-9",
+      "name": "Hack The Hardware (TECHNEX'26)",
+      "category": "AI / ML & GenAI",
+      "mode": "Hybrid",
+      "city": "Nagpur, Maharashtra",
+      "organizer": "St. Vincent Pallotti College of Engineering and Technology (SVPCET), Nagpur",
+      "prize": "Not specified",
+      "eligibility": "Students, makers & aspiring engineers, Teams of 1-4",
+      "deadline": "2026-12-15",
+      "eventDates": "Not specified (Round 1 due 2026-12-11; offline finale at SVPCET)",
+      "url": "https://unstop.com/hackathons/hack-the-hardware-st-vincent-pallotti-college-of-engineering-and-technology-svpcet-nagpur-1820851",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-10",
+      "name": "Central India Hackathon 4.0 (CIH 4.0)",
+      "category": "AI / ML & GenAI",
+      "mode": "Hybrid",
+      "city": "Nagpur, Maharashtra",
+      "organizer": "Suryodaya College of Engineering & Technology (SCET), Nagpur & STBIF",
+      "prize": "₹1,00,000+ Cash + Goodies & Certificates",
+      "eligibility": "UG & PG students across all disciplines, Teams of 4",
+      "deadline": "2026-12-15",
+      "eventDates": "2027-01-22 to 2027-01-23 (Virtual Round: 2026-12-20 to 2026-12-30)",
+      "url": "https://centralindiahackathon.com/",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-11",
+      "name": "Hack Nexus 2027",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Offline",
+      "city": "Nagpur, Maharashtra",
+      "organizer": "Hack Nexus Community (Nagpur)",
+      "prize": "Not specified",
+      "eligibility": "Students, developers & innovators, Teams of 2-4",
+      "deadline": "2026-12-15",
+      "eventDates": "2027-01-30 to 2027-01-31",
+      "url": "https://hack-nexus.devfolio.co/",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-12",
+      "name": "Agri-Tech Hackathon 2027: 24 Hours to Hack the Harvest",
+      "category": "AI / ML & GenAI",
+      "mode": "Hybrid",
+      "city": "Mumbai, Maharashtra",
+      "organizer": "K. J. Somaiya College of Engineering (KJSCE), Vidyavihar, Mumbai",
+      "prize": "₹3,50,000 Cash (₹1.5L / ₹1.2L / ₹80k) + Certificates",
+      "eligibility": "UG & PG students across all streams, Teams of 3-4",
+      "deadline": "2026-12-15",
+      "eventDates": "2026-12-21 to 2027-01-23 (24-Hour Sprint Finale)",
+      "url": "https://unstop.com/hackathons/agri-tech-hackathon-2027-24-hours-to-hack-the-harvest-k-j-somaiya-college-of-engineering-kjsce-vidyavihar-1792152",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-13",
+      "name": "OVERCLOCK 2027 (24-Hour Hardware Hackathon)",
+      "category": "AI / ML & GenAI",
+      "mode": "Hybrid",
+      "city": "Navi Mumbai, Maharashtra",
+      "organizer": "Dept. of Electrical Engineering, Fr. C. Rodrigues Institute of Technology (FCRIT), Vashi & IEEE FCRIT",
+      "prize": "₹75,000 Cash (Top 8 teams) + Certificates",
+      "eligibility": "UG & PG students across all streams, Teams of 2-4 (₹1,770 fee)",
+      "deadline": "2026-12-15",
+      "eventDates": "2027-01-29 to 2027-01-30",
+      "url": "https://unstop.com/hackathons/overclock-agnel-charities-fr-c-rodrigues-institute-of-technology-vashi-navi-mumbai-1798677",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-14",
+      "name": "Codesummit 3.0 - National Level Coding Competition",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Hybrid",
+      "city": "Navi Mumbai, Maharashtra",
+      "organizer": "RAIT ACM Student Chapter, D.Y. Patil Ramrao Adik Institute of Technology (RAIT), Navi Mumbai",
+      "prize": "₹50,000+ Cash (1st ₹25K, 2nd ₹15K, 3rd ₹10K) + Goodies & Certificates",
+      "eligibility": "UG & PG students across all streams, Individual",
+      "deadline": "2026-12-17",
+      "eventDates": "2026-12-18 (Online Qualifier) & 2027-01-02 (Offline Finale)",
+      "url": "https://unstop.com/hackathons/codesummit-30-national-level-coding-competition-dy-patil-ramrao-adik-institute-of-technology-rait-navi-mumbai-1844897",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-15",
+      "name": "Smart Mobility Innovation Challenge 2026",
+      "category": "AI / ML & GenAI",
+      "mode": "Hybrid",
+      "city": "Pune, Maharashtra",
+      "organizer": "Army Institute of Technology (AIT), Pune (EV Club, ITSS & IEEE AIT)",
+      "prize": "₹22,000 cash (Winner ₹10,000, 1st Runner-up ₹7,000, 2nd Runner-up ₹5,000) + Certificates",
+      "eligibility": "UG/PG Students, Teams of 3-5",
+      "deadline": "2026-12-18",
+      "eventDates": "2026-12-01 to 2026-12-18",
+      "url": "https://unstop.com/hackathons/smart-mobility-innovation-challenge-2026-army-institute-of-technology-pune-1836830",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ngp-16",
+      "name": "TechFiesta'27 International Hackathon",
+      "category": "AI / ML & GenAI",
+      "mode": "Hybrid",
+      "city": "Pune, Maharashtra",
+      "organizer": "Pune Institute of Computer Technology (PICT), Pune",
+      "prize": "₹3,50,000+ prize pool",
+      "eligibility": "College Students (any college), Teams up to 6 (₹600-₹700 fee/team)",
+      "deadline": "2026-12-19",
+      "eventDates": "2026-12-26 to 2027-01-10 (Online Eval); 2027-02-20 to 2027-02-21 (Grand Finale)",
+      "url": "https://unstop.com/hackathons/techfiesta27-pune-institute-of-computer-technology-pict-pune-1842625",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ngp-17",
+      "name": "CNCF Mumbai Meetup + Observability Hackathon",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Offline",
+      "city": "Mumbai, Maharashtra",
+      "organizer": "Cloud Native Mumbai City (CNCF Community)",
+      "prize": "Not specified",
+      "eligibility": "Students, working professionals & open-source contributors",
+      "deadline": "2026-12-19",
+      "eventDates": "2026-12-19",
+      "url": "https://community.cncf.io/cloud-native-mumbai-city/",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-18",
+      "name": "Realms 2.0 - National XR Hackathon",
+      "category": "AI / ML & GenAI",
+      "mode": "Hybrid",
+      "city": "Mumbai, Maharashtra",
+      "organizer": "Team Vision, K.J. Somaiya School of Engineering & riidl, Mumbai",
+      "prize": "₹1,50,000 Cash (1st ₹1L, 2nd ₹50K) + riidl Pre-Incubation, Lab Access & Seed Grant Option",
+      "eligibility": "UG/PG students & working professionals across India, Teams of 2-4",
+      "deadline": "2026-12-21",
+      "eventDates": "2027-01-17 to 2027-01-18",
+      "url": "https://unstop.com/hackathons/realms-20-national-xr-hackathon-kj-somaiya-college-of-science-commerce-mumbai-maharashtra-1844916",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-19",
+      "name": "Incursion 2027 24-Hour National Level Hackathon",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Hybrid",
+      "city": "Pune, Maharashtra",
+      "organizer": "Dr. D. Y. Patil Institute of Technology, Pimpri, Pune",
+      "prize": "₹2,00,000 prize pool",
+      "eligibility": "UG/PG College Students across all streams",
+      "deadline": "2026-12-25",
+      "eventDates": "2027-01-30 to 2027-01-31 (24-Hour On-Campus Grand Finale)",
+      "url": "https://unstop.com/hackathons/incursion-2027-24-hour-national-level-hackathon-dr-dy-patil-institute-of-technology-1806016",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ngp-20",
+      "name": "Claude Build Challenge 2026",
+      "category": "AI / ML & GenAI",
+      "mode": "Online",
+      "city": "Bhopal, Madhya Pradesh",
+      "organizer": "SAGE University, Bhopal",
+      "prize": "Not specified",
+      "eligibility": "UG/PG students & tech enthusiasts, Individual",
+      "deadline": "2026-12-25",
+      "eventDates": "Not specified",
+      "url": "https://unstop.com/hackathons/claude-build-challenge-2026-sage-university-bhopal-1821912",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-21",
+      "name": "CodeAtScale - National Hackathon",
+      "category": "Corporate / Hiring",
+      "mode": "Online",
+      "city": "Pune, Maharashtra (Online)",
+      "organizer": "HackWithPune",
+      "prize": "₹30,000 + Paid Internships / PPOs / PPIs + Incubation + $600 AI/Cloud Credits + Domains",
+      "eligibility": "Open to all, Teams of 1-4 (Free)",
+      "deadline": "2026-12-27",
+      "eventDates": "2026-12-28 to 2027-01-07",
+      "url": "https://unstop.com/hackathons/codeatscale-national-hackathon-hackwithpune-1830705",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-22",
+      "name": "SKYVEX'26",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Hybrid",
+      "city": "Bhopal, Madhya Pradesh",
+      "organizer": "Technocrats Institute of Technology, Bhopal",
+      "prize": "₹1,00,000 cash (Winner ₹50,000, 1st Runner-up ₹25,000, 2nd Runner-up ₹11,000, Ranks 4-10 ₹14,000) + Certificates",
+      "eligibility": "Open to everyone, Teams of 3-4",
+      "deadline": "2026-12-28",
+      "eventDates": "2027-01-09 to 2027-01-10 (Offline 24-Hour Finale)",
+      "url": "https://unstop.com/hackathons/skyvex26-technocrats-institute-of-technology-1839159",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ngp-23",
+      "name": "Innerve 11.0",
+      "category": "Cybersecurity / CTF",
+      "mode": "Offline",
+      "city": "Pune, Maharashtra",
+      "organizer": "AIT Open Source Software Club, Army Institute of Technology (AIT), Pune",
+      "prize": "₹12,00,000+ total prize pool (Winner ₹1,25,000, 1st Runner-up ₹75,000, 2nd Runner-up ₹50,000, Custom PS ₹15,000 each)",
+      "eligibility": "College Students across India, Teams of 2-4 (Free)",
+      "deadline": "2026-12-30",
+      "eventDates": "2027-01-29 to 2027-01-30",
+      "url": "https://innerve-11.devfolio.co/",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ngp-24",
+      "name": "Craft N Code - Madhya Pradesh State Qualifier",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Hybrid",
+      "city": "Madhya Pradesh (Bhopal / Indore)",
+      "organizer": "IIIT Bhubaneswar (D3 Tech Fest)",
+      "prize": "₹50,000 Cash + Certificates",
+      "eligibility": "Students enrolled in colleges across Madhya Pradesh",
+      "deadline": "2026-12-30",
+      "eventDates": "Not specified",
+      "url": "https://unstop.com/hackathons/craft-n-code-madhya-pradesh-d3-2026-tech-fest-iiit-bhubaneswar-international-institute-of-information-technol-1831389",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-25",
+      "name": "Quasar 5.0: 36-Hour International Hackathon",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Hybrid",
+      "city": "Mumbai, Maharashtra",
+      "organizer": "Vasantdada Patil Pratishthan's College of Engineering and Visual Arts (VPPCOE&VA), Sion, Mumbai",
+      "prize": "₹1,50,000 Cash (5 tracks x ₹30K) + Certificates",
+      "eligibility": "UG & PG students across all streams, Teams of 2-4",
+      "deadline": "2026-12-31",
+      "eventDates": "2027-01-23 to 2027-01-24",
+      "url": "https://unstop.com/hackathons/quasar-50-36-hour-international-hackathon-vasantdada-patil-pratishthans-college-of-engineering-and-visual-art-1772406",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-26",
+      "name": "AFTERHOURS.exe 2027",
+      "category": "AI / ML & GenAI",
+      "mode": "Offline",
+      "city": "Hyderabad, Telangana",
+      "organizer": "HackIndia Originals & Chaitanya Bharathi Institute of Technology (CBIT), Hyderabad",
+      "prize": "40,000 Sharp Tokens",
+      "eligibility": "Students, developers, designers & innovators, Teams of 2-4",
+      "deadline": "2027-01-05",
+      "eventDates": "2027-01-22 to 2027-01-23",
+      "url": "https://hackindia.org/2027/afterhoursexe-2027",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-27",
+      "name": "Symbiosis Skill Hackathon 2.0 (SSH-2027)",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Hybrid",
+      "city": "Indore, Madhya Pradesh",
+      "organizer": "Symbiosis University of Applied Sciences (SUAS), Indore",
+      "prize": "₹3,00,000 Cash + Swags, Goodies, Gift Boxes & Trophy",
+      "eligibility": "UG, PG, Engineering & School students, Teams of 1-4",
+      "deadline": "2027-01-15",
+      "eventDates": "2027-02-22 to 2027-02-23",
+      "url": "https://unstop.com/hackathons/skill-hackathon-2027-symbiosis-skill-hackathon-20-ssh-2027-symbiosis-university-of-applied-sciences-suas-indo-1770707",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-28",
+      "name": "Technova 2027 - Startup-First Hackathon",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Offline",
+      "city": "Mumbai, Maharashtra",
+      "organizer": "Burhani College, Mazgaon, Mumbai",
+      "prize": "Not specified",
+      "eligibility": "Students, developers & aspiring entrepreneurs, Teams of 2-4",
+      "deadline": "2027-01-22",
+      "eventDates": "January 2027 (8-Hour Hackathon; exact date TBA)",
+      "url": "https://unstop.com/hackathons/technova-2027-burhani-college-mumbai-1786992",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-29",
+      "name": "SQL Mania (SOLUTIONS 2K27)",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Offline",
+      "city": "Pune, Maharashtra",
+      "organizer": "Army Institute of Technology (AIT), Pune",
+      "prize": "₹12,000 Cash (Top 3) + Certificates",
+      "eligibility": "Engineering students only, Individual",
+      "deadline": "2027-03-01",
+      "eventDates": "2027-03-01",
+      "url": "https://unstop.com/hackathons/sql-mania-solutions-2k27-army-institute-of-technology-pune-1799761",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-30",
+      "name": "Code Red (SOLUTIONS 2K27)",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Hybrid",
+      "city": "Pune, Maharashtra",
+      "organizer": "Army Institute of Technology (AIT), Pune",
+      "prize": "Not specified",
+      "eligibility": "Students, Individual (C++ only)",
+      "deadline": "2027-03-01",
+      "eventDates": "2027-03-06",
+      "url": "https://unstop.com/hackathons/code-red-solutions-2k27-army-institute-of-technology-pune-1799643",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-31",
+      "name": "She Code (SOLUTIONS 2K27)",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Online",
+      "city": "Pune, Maharashtra (Online)",
+      "organizer": "AIT Technical Board, Army Institute of Technology (AIT), Pune",
+      "prize": "₹15,000 Cash (Top 3) + Certificates",
+      "eligibility": "Women-only coding challenge, Individual",
+      "deadline": "2027-03-01",
+      "eventDates": "2027-03-05",
+      "url": "https://unstop.com/hackathons/she-code-solutions-2k27-army-institute-of-technology-pune-1802089",
+      "lastVerified": "2026-12-06 07:10 IST"
+    },
+    {
+      "id": "ngp-32",
+      "name": "GENESIS 6",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Online",
+      "city": "Pune, Maharashtra (Online)",
+      "organizer": "GDXR (AR/VR) Club, Army Institute of Technology (AIT), Pune",
+      "prize": "₹1,20,000+ (Main & VR Track cash, merch, tech gadgets, mentorship)",
+      "eligibility": "All UG & PG students across India, Teams of 2-4",
+      "deadline": "2027-03-06",
+      "eventDates": "2027-02-26 to 2027-03-06",
+      "url": "https://unstop.com/hackathons/genesis-6-army-institute-of-technologypune-1836681",
+      "lastVerified": "2026-12-06 07:10 IST"
+    }
+  ],
+  "india": [
+    {
+      "id": "ind-1",
+      "name": "Deck the Pixels",
+      "category": "AI / ML & GenAI",
+      "mode": "Online",
+      "city": "All-India (Global Online)",
+      "organizer": "Google (Managed by Devpost)",
+      "prize": "$25,000 cash (1st Place $8,000, 2nd $5,000, 3rd $3,000 + category prizes)",
+      "eligibility": "Above legal age of majority, Open to India (Free)",
+      "deadline": "2026-12-07",
+      "eventDates": "2026-11-10 to 2026-12-07",
+      "url": "https://deckthepixels.devpost.com/",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-2",
+      "name": "Reddit's Game of the Day Hackathon",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Online",
+      "city": "All-India (Global Online)",
+      "organizer": "Reddit (Managed by Devpost)",
+      "prize": "$35,000 in prizes",
+      "eligibility": "Developers & Builders, Open to India (Free)",
+      "deadline": "2026-12-08",
+      "eventDates": "2026-11-11 to 2026-12-08",
+      "url": "https://redditgameofday2026.devpost.com/",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-3",
+      "name": "CTF CICADA 2026",
+      "category": "Cybersecurity / CTF",
+      "mode": "Online",
+      "city": "All-India (Online - BIT Mesra)",
+      "organizer": "IEEE Student Branch & IET On Campus, BIT Mesra",
+      "prize": "Not specified",
+      "eligibility": "Open across India, Individual or Teams of 1-3 (Free)",
+      "deadline": "2026-12-10",
+      "eventDates": "2026-12-10 to 2027-01-10",
+      "url": "https://ctf-cicada26.devfolio.co/",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-4",
+      "name": "Gemini AI Hackathon 2026",
+      "category": "AI / ML & GenAI",
+      "mode": "Online",
+      "city": "All-India (Online - Anna University, Chennai)",
+      "organizer": "Anna University (AU), Chennai",
+      "prize": "₹16,000 cash (Winner ₹10,000, 1st Runner-up ₹5,000, 2nd ₹1,000) + Certificates",
+      "eligibility": "UG, PG & Engineering Students across all streams, Individual",
+      "deadline": "2026-12-10",
+      "eventDates": "2027-01-01 to 2027-01-31",
+      "url": "https://unstop.com/hackathons/gemini-ai-hackathon-2026-anna-university-au-chennai-1841214",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-5",
+      "name": "Protocol-03 National Level Hackathon",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Online",
+      "city": "All-India (Online)",
+      "organizer": "Code Variant",
+      "prize": "Certificates & Winner Recognitions",
+      "eligibility": "UG, PG, Freshers & Students across all streams, Teams of 1-4",
+      "deadline": "2026-12-12",
+      "eventDates": "2026-12-12 to 2026-12-19",
+      "url": "https://unstop.com/hackathons/protocol-03-code-variant-1836910",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-6",
+      "name": "QNX Global Hackathon",
+      "category": "AI / ML & GenAI",
+      "mode": "Online",
+      "city": "All-India (Global Online)",
+      "organizer": "QNX (Managed by Devpost)",
+      "prize": "$50,000 in prizes",
+      "eligibility": "Above legal age of majority, Open to India (Free)",
+      "deadline": "2026-12-15",
+      "eventDates": "2026-11-02 to 2026-12-15",
+      "url": "https://qnx.devpost.com/",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-7",
+      "name": "Odisha Energy Innovation Challenge & Hackathon 2027",
+      "category": "AI / ML & GenAI",
+      "mode": "Online",
+      "city": "All-India (Online - PanIIT Odisha Summit)",
+      "organizer": "PanIIT Alumni India & Energy Dept., Govt. of Odisha",
+      "prize": "Not specified",
+      "eligibility": "Everyone can apply, Teams of 1-5",
+      "deadline": "2026-12-15",
+      "eventDates": "2026-12-16 to 2027-01-05 (Build & Live Online Finals)",
+      "url": "https://unstop.com/hackathons/odisha-energy-innovation-challenge-hackathon-2027-odisha-energy-innovation-challange-hackathon-2027-paniit-al-1836876",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-8",
+      "name": "OfEd Agent Engineering Hackathon 2026: Data, Evals & Optimisation",
+      "category": "AI / ML & GenAI",
+      "mode": "Online",
+      "city": "All-India (Online)",
+      "organizer": "Ofpeople Foundation (OfEd)",
+      "prize": "₹25,000 cash (Winner ₹10,000, 1st Runner-up ₹6,000, 2nd Runner-up ₹4,000 + Indic/Social prizes) + Certificates",
+      "eligibility": "UG, PG, Freshers & Students across all streams, Teams of 1-4 (Free)",
+      "deadline": "2026-12-16",
+      "eventDates": "2026-12-18 to 2026-12-23",
+      "url": "https://unstop.com/hackathons/ofed-agent-engineering-hackathon-2026-data-evals-optimisation-build-and-measure-ai-agents-ofpeople-foundation-1840412",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-9",
+      "name": "HackTheFuture Hackathon",
+      "category": "Corporate / Hiring",
+      "mode": "Online",
+      "city": "All-India (Online)",
+      "organizer": "BuildX",
+      "prize": "₹30,000 cash + Paid Internships, PPOs, Incubation + $700 AI credits & .xyz/.cv domains",
+      "eligibility": "UG, PG & Engineering Students, Teams of 1-4 (Free)",
+      "deadline": "2026-12-23",
+      "eventDates": "2026-12-25 to 2027-01-04",
+      "url": "https://unstop.com/hackathons/hackthefuture-hackathon-buildx-1839918",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-10",
+      "name": "TryHackingMe Hackathon",
+      "category": "Corporate / Hiring",
+      "mode": "Online",
+      "city": "All-India (Online)",
+      "organizer": "BuildX",
+      "prize": "₹30,000 cash + Paid Internships, PPOs + $700 AI credits & .xyz/.cv domains",
+      "eligibility": "Students & Builders across India, Teams of 1-4 (Free)",
+      "deadline": "2026-12-24",
+      "eventDates": "2026-12-25 to 2026-12-28",
+      "url": "https://unstop.com/hackathons/tryhackingme-hackathon-buildx-1826567",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-11",
+      "name": "Inceptrix 3.0",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Hybrid",
+      "city": "Bengaluru, Karnataka (All-India)",
+      "organizer": "Faculty of Engineering and Technology, JAIN (Deemed-to-be-University)",
+      "prize": "₹2,50,000 cash (Winner ₹1,25,000, 1st Runner-up ₹75,000, 2nd Runner-up ₹50,000) + Certificates",
+      "eligibility": "College Students across all streams, Teams of 4-5 (₹1,000 fee)",
+      "deadline": "2026-12-24",
+      "eventDates": "TBA (Post-2026-12-24)",
+      "url": "https://unstop.com/hackathons/inceptrix-30-faculty-of-engineering-and-technology-jain-deemed-to-be-university-1794479",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-12",
+      "name": "BeachHack Season 8",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Hybrid",
+      "city": "Thrissur, Kerala (All-India Open Track)",
+      "organizer": "Christ College of Engineering, Irinjalakuda",
+      "prize": "₹9,00,000 total prize pool (₹1,50,000 cash + ₹7,50,000 sponsor credits + n8n plans)",
+      "eligibility": "Open to every college in India, Teams of 4 (Free)",
+      "deadline": "2026-12-25",
+      "eventDates": "2027-02-05 to 2027-02-07 (Offline 36-Hour Finale)",
+      "url": "https://unstop.com/hackathons/beachhack-season-8-christ-college-of-engineering-irinjalakuda-1759192",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-13",
+      "name": "BuildWithBold India 2026 - National Hackathon",
+      "category": "Corporate / Hiring",
+      "mode": "Online",
+      "city": "All-India (Online)",
+      "organizer": "BuildX",
+      "prize": "₹30,000 cash + Paid Internships, PPOs, Incubation + $700 AI credits & .xyz/.cv domains",
+      "eligibility": "UG, PG, Engineering, Management & All Streams, Teams of 1-4 (Free)",
+      "deadline": "2026-12-28",
+      "eventDates": "2026-12-29 to 2027-01-07",
+      "url": "https://unstop.com/hackathons/buildwithbold-india-2026-national-hackathon-buildx-1832178",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-14",
+      "name": "Clone Hackathon",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Online",
+      "city": "All-India (Global Online)",
+      "organizer": "haX baby",
+      "prize": "₹1,80,000 cash + In-Kind prizes (1st ₹80,000, 2nd ₹50,000, 3rd ₹30,000, 4th ₹15,000, 5th ₹5,000)",
+      "eligibility": "Everyone can apply, Solo or Teams of 1-3",
+      "deadline": "2026-12-30",
+      "eventDates": "2027-01-03 to 2027-01-06",
+      "url": "https://unstop.com/hackathons/clone-hackathon-hax-baby-1838869",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-15",
+      "name": "Winter of Code 6.0",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Online",
+      "city": "All-India (Online - IIIT Kalyani)",
+      "organizer": "Google Developer Groups on Campus, IIIT Kalyani",
+      "prize": "Not specified",
+      "eligibility": "Developers, Designers & Students, Open to all (Free)",
+      "deadline": "2027-01-01",
+      "eventDates": "2027-01-10 to 2027-01-20",
+      "url": "https://woc6.devfolio.co/",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-16",
+      "name": "Operation Blackout: Doomsday Protocol CTF",
+      "category": "Cybersecurity / CTF",
+      "mode": "Online",
+      "city": "All-India (Online)",
+      "organizer": "ExoQuest",
+      "prize": "Not specified",
+      "eligibility": "Students, Professionals, Beginners & Cybersecurity Enthusiasts, Individual",
+      "deadline": "2027-01-02",
+      "eventDates": "2026-12-02 to 2027-01-02",
+      "url": "https://unstop.com/hackathons/operation-blackout-doomsday-protocol-ctf-operation-blackout-doomsday-protocol-ctf-exoquest-1841367",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-17",
+      "name": "Winter Data Science Hackathon",
+      "category": "AI / ML & GenAI",
+      "mode": "Online",
+      "city": "All-India (Online)",
+      "organizer": "Gradient Learnings",
+      "prize": "₹1,50,000 total prize pool (₹50,000 cash + ₹1,00,000 in-kind)",
+      "eligibility": "Everyone can apply, Teams of 1-2",
+      "deadline": "2027-01-03",
+      "eventDates": "2027-01-02 to 2027-01-03",
+      "url": "https://unstop.com/hackathons/winter-data-science-hackathon-gradient-learnings-1839499",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-18",
+      "name": "Open Agentic Web Challenge",
+      "category": "Corporate / Hiring",
+      "mode": "Online",
+      "city": "All-India (Global Online)",
+      "organizer": "Cognizant (Managed by Devpost)",
+      "prize": "$10,000 in prizes",
+      "eligibility": "Individuals/Teams at least age of majority, Open to India (Free)",
+      "deadline": "2027-01-11",
+      "eventDates": "2026-11-11 to 2027-01-11",
+      "url": "https://cognizant-agenticweb.devpost.com/",
+      "lastVerified": "2026-12-06 06:55 IST"
+    },
+    {
+      "id": "ind-19",
+      "name": "Winter of Code Social 2026",
+      "category": "Backend / Cloud / Systems",
+      "mode": "Online",
+      "city": "All-India (Online)",
+      "organizer": "Code Social",
+      "prize": "Certificates & Winner Recognitions",
+      "eligibility": "Open to everyone: students, working professionals & beginners, Individual (Free)",
+      "deadline": "2027-01-31",
+      "eventDates": "2026-11-01 to 2027-01-31",
+      "url": "https://unstop.com/hackathons/winter-of-code-social-2026-code-social-1841253",
+      "lastVerified": "2026-12-06 06:55 IST"
+    }
+  ]
+};
+
+    const CATEGORIES = ["All", "AI / ML & GenAI", "Backend / Cloud / Systems", "Corporate / Hiring", "Cybersecurity / CTF", "Hardware / IoT", "Open Innovation"];
+
+    const state = {
+      activeTab: "nagpur",
+      search: "",
+      category: "All",
+      mode: "All",
+      freeOnly: false,
+      sort: "deadline",
+      savedIds: new Set(),
+      apiUrl: "",
+      isLiveSynced: false,
+      updatedAt: SNAPSHOT_UPDATED,
+      data: {
+        nagpur: INITIAL_DATA.nagpur.map((x) => ({ ...x, regionGroup: "nagpur" })),
+        india: INITIAL_DATA.india.map((x) => ({ ...x, regionGroup: "india" }))
+      }
+    };
+
+    function safeReadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeWriteStorage(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function daysUntil(dateStr) {
+      if (!dateStr) return 999;
+      const parsed = new Date(dateStr + "T23:59:59+05:30");
+      if (Number.isNaN(parsed.getTime())) return 999;
+      const now = new Date();
+      const base = now > REFERENCE_TODAY ? now : REFERENCE_TODAY;
+      const diffMs = parsed.getTime() - base.getTime();
+      return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    }
+
+    function normalizeCategory(raw) {
+      const s = String(raw || "").toLowerCase();
+      if (s.includes("ai") || s.includes("ml") || s.includes("genai") || s.includes("web dev")) return "AI / ML & GenAI";
+      if (s.includes("backend") || s.includes("cloud") || s.includes("systems")) return "Backend / Cloud / Systems";
+      if (s.includes("corp") || s.includes("hiring") || (s.includes("buildathon") && s.includes("razorpay"))) return "Corporate / Hiring";
+      if (s.includes("cyber") || s.includes("ctf") || s.includes("security") || s.includes("web3")) return "Cybersecurity / CTF";
+      if (s.includes("hard") || s.includes("iot") || s.includes("sustain") || s.includes("xr") || s.includes("robot")) return "Hardware / IoT";
+      return "Open Innovation";
+    }
+
+    function normalizeItems(arr, prefix) {
+      if (!Array.isArray(arr)) return [];
+      return arr
+        .filter((x) => x && x.name)
+        .map((x, idx) => ({
+          id: x.id || `${prefix}-${idx}-${String(x.name).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12)}`,
+          name: String(x.name || "").trim(),
+          category: CATEGORIES.includes(x.category) ? x.category : normalizeCategory(x.category),
+          mode: String(x.mode || "Online").trim(),
+          city: String(x.city || "India").trim(),
+          organizer: String(x.organizer || "Organizer").trim(),
+          prize: String(x.prize || "See official portal").trim(),
+          eligibility: String(x.eligibility || "Open to Students").trim(),
+          deadline: String(x.deadline || "").trim(),
+          eventDates: String(x.eventDates || "TBA").trim(),
+          url: String(x.url || "").trim(),
+          lastVerified: String(x.lastVerified || SNAPSHOT_UPDATED).trim(),
+          regionGroup: prefix
+        }));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      const text = document.getElementById("toastText");
+      if (!el || !text) return;
+      text.textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 3200);
+    }
+
+    function getAllItems() {
+      return [...state.data.nagpur, ...state.data.india];
+    }
+
+    function isFreeItem(item) {
+      const hay = `${item.prize} ${item.eligibility}`.toLowerCase();
+      return hay.includes("free");
+    }
+
+    function getFilteredItems() {
+      let list = [];
+      if (state.activeTab === "nagpur") list = [...state.data.nagpur];
+      else if (state.activeTab === "india") list = [...state.data.india];
+      else list = getAllItems().filter((x) => state.savedIds.has(x.id));
+
+      const q = state.search.trim().toLowerCase();
+      if (q) {
+        list = list.filter((x) =>
+          `${x.name} ${x.city} ${x.organizer} ${x.category} ${x.prize} ${x.eligibility}`.toLowerCase().includes(q)
+        );
+      }
+      if (state.category !== "All") {
+        list = list.filter((x) => x.category === state.category);
+      }
+      if (state.mode !== "All") {
+        list = list.filter((x) => x.mode.toLowerCase().includes(state.mode.toLowerCase()));
+      }
+      if (state.freeOnly) {
+        list = list.filter(isFreeItem);
+      }
+
+      list.sort((a, b) => {
+        if (state.sort === "name") return a.name.localeCompare(b.name);
+        if (state.sort === "nagpur") {
+          const aNgp = a.city.toLowerCase().includes("nagpur") ? 0 : 1;
+          const bNgp = b.city.toLowerCase().includes("nagpur") ? 0 : 1;
+          if (aNgp !== bNgp) return aNgp - bNgp;
+        }
+        return daysUntil(a.deadline) - daysUntil(b.deadline);
+      });
+      return list;
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById("categoryPills");
+      if (!container) return;
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const active = state.category === cat;
+        const cls = active
+          ? "bg-slate-900 text-white border-slate-900"
+          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900";
+        return `<button type="button" data-cat="${escapeHtml(cat)}" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition ${cls}">${escapeHtml(cat)}</button>`;
+      }).join("");
+    }
+
+    function renderControlsState() {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? "tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-slate-900 shadow-xs"
+          : "tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:text-slate-900";
+      });
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = active
+          ? "mode-btn px-2.5 py-1 rounded-md transition bg-white text-slate-900 shadow-xs font-semibold"
+          : "mode-btn px-2.5 py-1 rounded-md transition text-slate-600 hover:text-slate-900";
+      });
+
+      const hasFilters = state.search.trim() !== "" || state.category !== "All" || state.mode !== "All" || state.freeOnly;
+      const clearBtn = document.getElementById("clearFiltersBtn");
+      if (clearBtn) clearBtn.classList.toggle("hidden", !hasFilters);
+
+      const quickRefresh = document.getElementById("quickRefreshBtn");
+      if (quickRefresh) quickRefresh.classList.remove("hidden");
+    }
+
+    function renderKpis() {
+      const all = getAllItems();
+      const urgentCount = all.filter((x) => {
+        const d = daysUntil(x.deadline);
+        return d >= 0 && d <= 3;
+      }).length;
+
+      document.getElementById("kpiTotal").textContent = String(all.length);
+      document.getElementById("kpiNagpur").textContent = String(state.data.nagpur.length);
+      document.getElementById("kpiUrgent").textContent = String(urgentCount);
+      document.getElementById("kpiSaved").textContent = String(state.savedIds.size);
+
+      document.getElementById("countNagpur").textContent = String(state.data.nagpur.length);
+      document.getElementById("countIndia").textContent = String(state.data.india.length);
+      document.getElementById("countSaved").textContent = String(state.savedIds.size);
+
+      const sub = document.getElementById("syncSubtitle");
+      const badgeText = document.getElementById("liveBadgeText");
+      if (sub) {
+        sub.textContent = state.isLiveSynced
+          ? `Live Google Sheet · Synced ${state.updatedAt}`
+          : `Verified Snapshot · ${state.updatedAt}`;
+      }
+      if (badgeText) {
+        badgeText.textContent = state.isLiveSynced ? "Live Sheet Connected" : "Verified Feed";
+      }
+    }
+
+    function renderCards() {
+      const items = getFilteredItems();
+      const grid = document.getElementById("cardsGrid");
+      const empty = document.getElementById("emptyState");
+      const summary = document.getElementById("resultsSummary");
+
+      if (summary) {
+        summary.textContent = `Showing ${items.length} hackathon${items.length === 1 ? "" : "s"}`;
+      }
+
+      if (items.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = items.map((item) => {
+        const d = daysUntil(item.deadline);
+        let badgeCls = "bg-emerald-50 text-emerald-700 border-emerald-200";
+        let badgeLabel = d === 999 ? "Open" : `${d}d left`;
+        if (d < 0) {
+          badgeCls = "bg-slate-100 text-slate-500 border-slate-200";
+          badgeLabel = "Closed";
+        } else if (d <= 3) {
+          badgeCls = "bg-amber-50 text-amber-800 border-amber-200";
+          badgeLabel = d === 0 ? "Closes Today" : `Closing in ${d}d`;
+        }
+
+        const isSaved = state.savedIds.has(item.id);
+        const isNagpur = item.city.toLowerCase().includes("nagpur");
+        const safeUrl = item.url && item.url.startsWith("http") ? item.url : "";
+
+        return `
+          <article class="card-hover bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(item.category)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">${escapeHtml(item.mode)}</span>
+                  ${isNagpur ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Nagpur</span>' : ""}
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${badgeCls}">${escapeHtml(badgeLabel)}</span>
+              </div>
+
+              <div>
+                <h3 class="text-base font-bold text-slate-900 leading-snug">${escapeHtml(item.name)}</h3>
+                <p class="text-xs text-slate-500 mt-1">${escapeHtml(item.organizer)}</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 pt-1">
+                <div class="flex items-start gap-1.5">
+                  <i data-lucide="trophy" class="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5"></i>
+                  <span class="font-medium text-slate-800">${escapeHtml(item.prize)}</span>
+                </div>
+                <div class="flex items-start gap-1.5">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i>
+                  <span>${escapeHtml(item.city)}</span>
+                </div>
+                <div class="flex items-start gap-1.5">
+                  <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i>
+                  <span>Apply by <strong class="text-slate-800">${escapeHtml(item.deadline || "TBA")}</strong></span>
+                </div>
+                <div class="flex items-start gap-1.5">
+                  <i data-lucide="users" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i>
+                  <span>${escapeHtml(item.eligibility)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400 truncate">Event: ${escapeHtml(item.eventDates)}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-save-id="${escapeHtml(item.id)}" class="save-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${isSaved ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">
+                  <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                  <span>${isSaved ? "Saved" : "Save"}</span>
+                </button>
+                ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+                  <span>Register</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </a>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderCategoryPills();
+      renderControlsState();
+      renderCards();
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    function setSyncStatus(msg, isError) {
+      const box = document.getElementById("syncStatusBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.className = isError
+        ? "rounded-lg p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200"
+        : "rounded-lg p-3 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+      box.classList.remove("hidden");
+    }
+
+    function parseGvizDate(cell) {
+      if (!cell) return "";
+      if (cell.f && /^\d{4}-\d{2}-\d{2}/.test(cell.f)) return cell.f.slice(0, 10);
+      if (typeof cell.v === "string" && cell.v.startsWith("Date(")) {
+        const m = cell.v.match(/Date\((\d+),(\d+),(\d+)\)/);
+        if (m) {
+          const y = m[1];
+          const mo = String(Number(m[2]) + 1).padStart(2, "0");
+          const d = String(Number(m[3])).padStart(2, "0");
+          return `${y}-${mo}-${d}`;
+        }
+      }
+      return String(cell.f || cell.v || "").trim();
+    }
+
+    async function fetchGvizTab(sheetId, tabName, prefix) {
+      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      const start = text.indexOf("{");
+      const end = text.lastIndexOf("}");
+      if (start === -1 || end === -1) throw new Error("Unexpected sheet response");
+      const json = JSON.parse(text.slice(start, end + 1));
+      const rows = (json.table && json.table.rows) || [];
+      const out = [];
+      for (let i = 0; i < rows.length; i++) {
+        const c = rows[i].c || [];
+        const name = c[0] && (c[0].f || c[0].v) ? String(c[0].f || c[0].v).trim() : "";
+        if (!name || name === "Hackathon Name" || name.startsWith("India Hackathon Radar") || name === "Total Live Hackathons") continue;
+        const rawUrl = c[9] && (c[9].v || c[9].f) ? String(c[9].v || c[9].f).trim() : "";
+        out.push({
+          id: `${prefix}-live-${i}`,
+          name,
+          category: normalizeCategory(c[1] && (c[1].f || c[1].v)),
+          mode: String((c[2] && (c[2].f || c[2].v)) || "Online").trim(),
+          city: String((c[3] && (c[3].f || c[3].v)) || "India").trim(),
+          organizer: String((c[4] && (c[4].f || c[4].v)) || "").trim(),
+          prize: String((c[5] && (c[5].f || c[5].v)) || "Not specified").trim(),
+          eligibility: String((c[6] && (c[6].f || c[6].v)) || "Open to Students").trim(),
+          deadline: parseGvizDate(c[7]),
+          eventDates: parseGvizDate(c[8]) || String((c[8] && (c[8].f || c[8].v)) || "TBA").trim(),
+          url: rawUrl.startsWith("http") ? rawUrl : "",
+          lastVerified: String((c[11] && (c[11].f || c[11].v)) || SNAPSHOT_UPDATED).trim(),
+          regionGroup: prefix
+        });
+      }
+      return out;
+    }
+
+    async function syncFromPublicSheet(silent) {
+      if (!silent) setSyncStatus("Pulling live rows from your Google Sheet...", false);
+      try {
+        const [ngp, ind] = await Promise.all([
+          fetchGvizTab(LIVE_SHEET_ID, "Nagpur & Central India", "ngp"),
+          fetchGvizTab(LIVE_SHEET_ID, "All-India Live Hackathons", "ind")
+        ]);
+        if (ngp.length === 0 && ind.length === 0) throw new Error("No rows returned");
+        // Preserve deep URLs from embedded snapshot if GViz strips HYPERLINK href
+        const urlMap = new Map([...INITIAL_DATA.nagpur, ...INITIAL_DATA.india].map((x) => [x.name.toLowerCase(), x.url]));
+        [...ngp, ...ind].forEach((item) => {
+          if (!item.url) {
+            const fallback = urlMap.get(item.name.toLowerCase());
+            if (fallback) item.url = fallback;
+          }
+        });
+        state.data = { nagpur: ngp, india: ind };
+        state.isLiveSynced = true;
+        state.updatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " IST";
+        if (!silent) {
+          setSyncStatus(`Live synced ${ngp.length} Nagpur/Central + ${ind.length} All-India hackathons from your Google Sheet!`, false);
+          showToast(`Synced ${ngp.length + ind.length} live hackathons`);
+        }
+        renderAll();
+      } catch (err) {
+        if (!silent) {
+          setSyncStatus(`Live fetch unavailable (${err.message}). Showing your 51 synced hackathons from Dec 6, 2026.`, true);
+        }
+      }
+    }
+
+    async function syncFromUrl(url) {
+      const cleanUrl = String(url || "").trim();
+      if (!cleanUrl.startsWith("https://")) {
+        setSyncStatus("Please enter a valid https:// Apps Script Web App URL.", true);
+        return;
+      }
+      setSyncStatus("Fetching live JSON from Google Sheet...", false);
+      try {
+        const res = await fetch(cleanUrl, { method: "GET" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        const ngp = normalizeItems(payload.nagpur || [], "nagpur");
+        const ind = normalizeItems(payload.india || [], "india");
+        if (ngp.length === 0 && ind.length === 0) {
+          throw new Error("JSON loaded, but both 'nagpur' and 'india' arrays are empty.");
+        }
+        state.data = { nagpur: ngp, india: ind };
+        state.apiUrl = cleanUrl;
+        state.isLiveSynced = true;
+        state.updatedAt = payload.updatedAt ? new Date(payload.updatedAt).toLocaleString() : "Just now";
+        safeWriteStorage("ihr_api_url", cleanUrl);
+        setSyncStatus(`Synced ${ngp.length} Nagpur/Central + ${ind.length} All-India hackathons!`, false);
+        showToast(`Synced ${ngp.length + ind.length} live hackathons from Google Sheet`);
+        renderAll();
+      } catch (err) {
+        setSyncStatus(`Could not fetch live URL (${err.message}). Keeping verified snapshot active.`, true);
+      }
+    }
+
+    function resetFilters() {
+      state.search = "";
+      state.category = "All";
+      state.mode = "All";
+      state.freeOnly = false;
+      document.getElementById("searchInput").value = "";
+      document.getElementById("freeOnlyToggle").checked = false;
+      renderAll();
+      if (state.apiUrl) syncFromUrl(state.apiUrl);
+      else syncFromPublicSheet(true);
+    }
+
+    function init() {
+      const storedSaved = safeReadStorage("ihr_saved_ids", []);
+      if (Array.isArray(storedSaved)) {
+        state.savedIds = new Set(storedSaved);
+      }
+      const storedUrl = safeReadStorage("ihr_api_url", "");
+      if (typeof storedUrl === "string" && storedUrl.startsWith("https://")) {
+        state.apiUrl = storedUrl;
+        document.getElementById("apiUrlInput").value = storedUrl;
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.tab;
+          renderAll();
+        });
+      });
+
+      document.getElementById("categoryPills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".cat-pill");
+        if (!btn) return;
+        state.category = btn.dataset.cat;
+        renderAll();
+      });
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.mode = btn.dataset.mode;
+          renderAll();
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("sortSelect").addEventListener("change", (e) => {
+        state.sort = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("freeOnlyToggle").addEventListener("change", (e) => {
+        state.freeOnly = e.target.checked;
+        renderAll();
+      });
+
+      document.getElementById("clearFiltersBtn").addEventListener("click", resetFilters);
+      document.getElementById("emptyResetBtn").addEventListener("click", resetFilters);
+
+      document.getElementById("cardsGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest(".save-btn");
+        if (!btn) return;
+        const id = btn.dataset.saveId;
+        if (state.savedIds.has(id)) {
+          state.savedIds.delete(id);
+          showToast("Removed from saved list");
+        } else {
+          state.savedIds.add(id);
+          showToast("Saved to your shortlist");
+        }
+        safeWriteStorage("ihr_saved_ids", Array.from(state.savedIds));
+        renderAll();
+      });
+
+      const modal = document.getElementById("syncModal");
+      document.getElementById("openSyncBtn").addEventListener("click", () => {
+        modal.classList.remove("hidden");
+      });
+      document.getElementById("closeSyncModalBtn").addEventListener("click", () => {
+        modal.classList.add("hidden");
+      });
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.add("hidden");
+      });
+
+      document.getElementById("syncNowBtn").addEventListener("click", () => {
+        const url = document.getElementById("apiUrlInput").value;
+        syncFromUrl(url);
+      });
+
+      document.getElementById("quickRefreshBtn").addEventListener("click", () => {
+        if (state.apiUrl) syncFromUrl(state.apiUrl); else syncFromPublicSheet(false);
+      });
+
+      document.getElementById("resetSnapshotBtn").addEventListener("click", () => {
+        state.data = {
+          nagpur: INITIAL_DATA.nagpur.map((x) => ({ ...x, regionGroup: "nagpur" })),
+          india: INITIAL_DATA.india.map((x) => ({ ...x, regionGroup: "india" }))
+        };
+        state.isLiveSynced = false;
+        state.updatedAt = SNAPSHOT_UPDATED;
+        setSyncStatus("Restored built-in verified snapshot (Dec 6, 2026).", false);
+        renderAll();
+      });
+
+      document.getElementById("importJsonBtn").addEventListener("click", () => {
+        const raw = document.getElementById("jsonImportInput").value.trim();
+        if (!raw) {
+          setSyncStatus("Paste valid JSON first.", true);
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          const ngp = normalizeItems(parsed.nagpur || [], "nagpur");
+          const ind = normalizeItems(parsed.india || [], "india");
+          if (ngp.length === 0 && ind.length === 0) {
+            throw new Error("Expected non-empty 'nagpur' or 'india' arrays.");
+          }
+          state.data = { nagpur: ngp, india: ind };
+          state.isLiveSynced = true;
+          state.updatedAt = "Imported JSON";
+          setSyncStatus(`Loaded ${ngp.length} Nagpur/Central + ${ind.length} All-India hackathons from JSON.`, false);
+          showToast(`Imported ${ngp.length + ind.length} hackathons`);
+          renderAll();
+        } catch (err) {
+          setSyncStatus(`Invalid JSON: ${err.message}`, true);
+        }
+      });
+
+      renderAll();
+      if (state.apiUrl) syncFromUrl(state.apiUrl);
+      else syncFromPublicSheet(true);
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
